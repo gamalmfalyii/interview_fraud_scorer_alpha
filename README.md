@@ -14,6 +14,7 @@ The score is not proof of misconduct. It is meant to help reviewers prioritize d
 - Explains specific signals that influenced the score.
 - Shows video stats such as duration, resolution, transcript word count, and estimated participants.
 - Includes caveats for nervousness, accessibility tooling, language differences, camera discomfort, and poor audio setups.
+- Includes a starter supervised data science model pipeline for future labeled training data.
 
 ## Run Locally
 
@@ -54,13 +55,14 @@ Uploaded videos for transcription are limited to 25 MB by the local server.
 
 ```text
 .
-├── app.js          # Scoring logic, transcript analysis, video checks, UI rendering
-├── index.html      # App shell and dashboard markup
-├── server.js       # Local static server and optional transcription endpoint
-├── styles.css      # App styling
-├── package.json    # Local run/check scripts
-├── .env.example    # Optional environment variable template
-└── .gitignore
+|-- app.js              # Scoring logic, transcript analysis, video checks, UI rendering
+|-- index.html          # App shell and dashboard markup
+|-- server.js           # Local static server and optional transcription endpoint
+|-- styles.css          # App styling
+|-- package.json        # Local run/check scripts
+|-- .env.example        # Optional environment variable template
+|-- .gitignore
+`-- data_science/       # Supervised ML model pipeline, feature extraction, examples
 ```
 
 ## Scoring Approach
@@ -76,6 +78,30 @@ The app looks for clusters of risk signals rather than relying on one isolated i
 - Video and audio artifacts when directly observed or detected by local checks.
 
 The overall score is anchored to section-level evidence, with transcript-wide context adding only a capped adjustment.
+
+## Data Science Model
+
+The `data_science/` folder contains a starter machine learning pipeline for training on verified interview outcomes.
+
+Install Python dependencies:
+
+```bash
+pip install -r data_science/requirements.txt
+```
+
+Train the sample model:
+
+```bash
+python data_science/train_model.py --data data_science/examples/sample_labeled_interviews.csv --out data_science/artifacts/interview_risk_model.joblib
+```
+
+Score a transcript:
+
+```bash
+python data_science/predict.py --model data_science/artifacts/interview_risk_model.joblib --text-file path/to/transcript.txt
+```
+
+The model pipeline includes feature extraction for polish consistency, buzzword density, technical specificity, chronology cues, coaching/latency notes, and transcript artifact patterns.
 
 ## Important Caveat
 
