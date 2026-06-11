@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interview AI Risk Scanner</title>
+    <link rel="stylesheet" href="styles.css?v=20260607-ui4" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Interview integrity review</p>
+          <h1>AI Use Risk Scanner</h1>
+          <p class="version-label">Review Dashboard UI</p>
+        </div>
+        <div class="header-actions">
+          <label class="action-button">
+            <input id="fileInput" type="file" accept=".txt,.md,.csv,.json" />
+            <span>Transcript</span>
+          </label>
+          <label class="action-button">
+            <input id="videoInput" type="file" accept="video/*" />
+            <span>Video</span>
+          </label>
+          <button class="icon-button" id="clearButton" aria-label="Clear transcript" title="Clear transcript">
+            <span aria-hidden="true">x</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero-score" aria-label="Top risk summary">
+        <div>
+          <p class="eyebrow">Current risk score</p>
+          <div class="hero-score-main">
+            <span id="topScoreValue">0</span>
+            <div>
+              <h2 id="topRiskLabel">No transcript yet</h2>
+              <p id="topRiskCopy">Add interview text or upload a video to begin.</p>
+            </div>
+          </div>
+        </div>
+        <div class="hero-score-meter">
+          <div class="meter-labels">
+            <span>Low</span>
+            <span>Review</span>
+            <span>High</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="topMeterFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <section class="editor-panel" aria-label="Transcript input">
+          <div class="panel-heading">
+            <div>
+              <h2>Transcript Workspace</h2>
+              <p>Paste a transcript, upload a file, or analyze video-only evidence.</p>
+            </div>
+          </div>
+          <textarea
+            id="transcriptInput"
+            spellcheck="true"
+            placeholder="Paste an interview transcript here. Include speaker labels, timestamps, or reviewer notes if available."
+          ></textarea>
+        </section>
+
+        <aside class="results-panel" aria-label="Risk analysis results">
+          <section class="score-card">
+            <div class="score-ring" id="scoreRing" aria-live="polite">
+              <span id="scoreValue">0</span>
+            </div>
+            <div class="score-copy-block">
+              <p class="score-label" id="riskLabel">No transcript yet</p>
+              <p class="score-copy" id="riskCopy">Add interview text or upload a video to estimate possible AI assistance risk.</p>
+            </div>
+          </section>
+
+          <section class="meter-section">
+            <div class="meter-labels">
+              <span>Low</span>
+              <span>Review</span>
+              <span>High</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="meterFill"></div>
+            </div>
+          </section>
+
+          <section class="stats-grid">
+            <div class="stat-item">
+              <span id="wordCount">0</span>
+              <p id="wordCountLabel">Words</p>
+            </div>
+            <div class="stat-item">
+              <span id="answerCount">0</span>
+              <p id="answerCountLabel">Answers</p>
+            </div>
+            <div class="stat-item">
+              <span id="avgAnswer">0</span>
+              <p id="avgAnswerLabel">Avg. words</p>
+            </div>
+            <div class="stat-item">
+              <span id="videoLength">--</span>
+              <p>Video length</p>
+            </div>
+            <div class="stat-item">
+              <span id="participantCount">--</span>
+              <p>Participants</p>
+            </div>
+            <div class="stat-item">
+              <span id="videoResolution">--</span>
+              <p>Resolution</p>
+            </div>
+          </section>
+
+          <section class="status-stack">
+            <article class="status-card" aria-label="Score basis">
+              <h2>Score Basis</h2>
+              <p id="scoreBasisText">Overall score will be anchored to section-level evidence.</p>
+            </article>
+            <article class="status-card" aria-label="Video analysis">
+              <h2>Video Analysis</h2>
+              <p id="videoStatusText">No video uploaded.</p>
+            </article>
+            <article class="status-card" aria-label="Video transcription">
+              <h2>Video Transcript</h2>
+              <p id="transcriptionStatusText">Upload a video under 25 MB to generate transcript text automatically.</p>
+            </article>
+          </section>
+
+          <section class="results-tabs" aria-label="Review tabs">
+            <div class="tab-list" role="tablist">
+              <button class="tab-button is-active" data-tab="sections" type="button">Sections</button>
+              <button class="tab-button" data-tab="signals" type="button">Signals</button>
+              <button class="tab-button" data-tab="review" type="button">Review</button>
+            </div>
+
+            <section class="tab-panel is-active" data-panel="sections">
+              <div class="panel-heading compact">
+                <div>
+                  <h2>Flagged Sections</h2>
+                  <p>Only answers with local evidence are shown.</p>
+                </div>
+                <span class="confidence" id="sectionsCount">0 sections</span>
+              </div>
+              <div id="sectionsList" class="sections-list"></div>
+            </section>
+
+            <section class="tab-panel" data-panel="signals">
+              <div class="panel-heading compact">
+                <div>
+                  <h2>Global Signals</h2>
+                  <p>Transcript-wide and modality-wide patterns.</p>
+                </div>
+                <span class="confidence" id="confidenceLabel">Waiting</span>
+              </div>
+              <div id="signalsList" class="signals-list"></div>
+            </section>
+
+            <section class="tab-panel" data-panel="review">
+              <div class="review-section">
+                <h2>Suggested Review</h2>
+                <p id="reviewText">Scores are best used to prioritize human review, not as proof of misconduct.</p>
+              </div>
+            </section>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js?v=20260607-ui4"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "interview-ai-risk-scanner",
+  "version": "1.0.0",
+  "description": "A local web app for reviewing interview transcripts and video files for clustered AI-assistance risk signals.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check app.js && node --check server.js"
+  },
+  "keywords": [
+    "interview",
+    "risk-scoring",
+    "transcript-analysis",
+    "video-analysis",
+    "ai-assistance"
+  ],
+  "author": "",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  }
+}
